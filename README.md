@@ -20,9 +20,9 @@ The pipeline runs in stages:
 2. **Investigate** — for each suspect, check that the required manifest exists
    in the parent directory (`node_modules` → `package.json`,
    `venv`/`.venv` → `requirements.txt`). Evidence present → guilty.
-3. **Weigh** — sum file sizes inside each guilty directory *(in progress)*.
-4. **Execute** — `os.RemoveAll` on the guilty, after your confirmation
-   *(in progress)*.
+3. **Weigh** — sum file sizes inside each guilty directory, concurrently
+   via a worker pool so the disk stays saturated.
+4. **Execute** — `os.RemoveAll` on the guilty, after your confirmation.
 
 ## Usage
 
@@ -34,17 +34,12 @@ inquest --version        # print version (-v)
 
 Current flags:
 
-| Flag            | Description              |
-|-----------------|--------------------------|
-| `--path`, `-p`  | Directory to investigate |
-| `--version`, `-v` | Show version           |
-
-Planned:
-
-| Flag        | Description                            |
-|-------------|----------------------------------------|
-| `--dry-run` | Judge only, execute nothing            |
-| `--yes`     | Execute all guilty without asking      |
+| Flag              | Description                            |
+|-------------------|----------------------------------------|
+| `--path`, `-p`    | Directory to investigate               |
+| `--dry-run`, `-n` | Judge only, execute nothing            |
+| `--yes`, `-y`     | Execute all guilty without asking      |
+| `--version`, `-v` | Show version                           |
 
 ## Install
 
@@ -62,20 +57,22 @@ go build -o inquest .
 
 ## Charges (v0.1)
 
-| Artifact       | Required evidence      |
-|----------------|------------------------|
-| `node_modules` | `package.json`         |
-| `venv`         | `requirements.txt`     |
-| `.venv`        | `requirements.txt`     |
+| Artifact          | Required evidence      |
+|-------------------|------------------------|
+| `node_modules`    | `package.json`         |
+| `venv`, `.venv`   | `requirements.txt`     |
+| `target`          | `Cargo.toml`           |
+| `.next`, `.nuxt`  | `package.json`         |
+| `vendor`          | `go.mod`               |
 
 Never accused: `dist/`, `build/`, anything under `.git/`, and any directory
 lacking its manifest.
 
 ## Status
 
-Early development. Gathering and Investigation are wired; sizing, docket
-output, confirmation, and execution are next. See `SPEC.md` for the
-full spec.
+The core loop is complete: gather → verdict → concurrent weigh → docket →
+confirm → execute. Next per `SPEC.md`: TUI picker, config/ignore file,
+staleness scoring, and more charges. See `SPEC.md` for the full spec.
 
 Inspired by [kondo](https://github.com/tbillington/kondo) and
 [npkill](https://github.com/voidcosmos/npkill).
