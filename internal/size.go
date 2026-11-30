@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"runtime"
+	"sync"
 	"syscall"
 )
 
@@ -62,4 +64,41 @@ func DiskFree(path string) DiskInfo {
 	free := int64(stat.Bavail) * int64(stat.Bsize)            // what you can use
 	used := int64(stat.Blocks-stat.Bfree) * int64(stat.Bsize) // occupied
 	return DiskInfo{total, free, used}
+}
+
+func WeighAll(guilty []Suspect) []Suspect {
+	type result struct {
+		index int
+		size  int64
+	}
+
+	jobs := make(chan int)
+	results := make(chan result, len(guilty))
+
+	workers := runtime.NumCPU() * 4
+	var wg sync.WaitGroup
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				results <- result{idx, Weight(guilty[idx].Path)}
+			}
+		}()
+	}
+
+	for i := range guilty {
+		jobs <- i
+	}
+
+	close(jobs)
+	wg.Wait()
+	close(results)
+
+	for res := range results {
+		guilty[res.index].Weight = res.size
+	}
+
+	return guilty
 }
