@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"runtime/debug"
+	"sort"
 	"strings"
 	"text/tabwriter"
 
@@ -88,6 +89,12 @@ flags:
 				fmt.Println("Inquest complete. All innocent.")
 				return
 			}
+
+			guilty = internal.WeighAll(guilty)
+			sort.Slice(guilty, func(i, j int) bool {
+				return guilty[i].Weight > guilty[j].Weight
+			})
+
 			fmt.Printf("%d of %d suspects stand accused.\n\n", len(guilty), len(suspects))
 
 			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)

@@ -47,7 +47,6 @@ func Investigate(suspects []Suspect) []Suspect {
 		evidence := filepath.Join(filepath.Dir(s.Path), charges[s.Artifact])
 		if _, err := os.Stat(evidence); err == nil {
 			s.Evidence = evidence
-			s.Weight = Weight(s.Path)
 			guilty = append(guilty, s)
 		}
 	}
