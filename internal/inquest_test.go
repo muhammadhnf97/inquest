@@ -38,6 +38,7 @@ func TestInvestigate(t *testing.T) {
 	}{
 		{"manifest present: convicted", plantGuilty, 1},
 		{"no manifest: acquitted", plantInnocent, 0},
+		{"alternate manifest: convicted", plantVenvPyproject, 1},
 	}
 
 	for _, tc := range tests {
@@ -85,6 +86,11 @@ func plantNested(dir string) {
 func plantFileSuspect(dir string) {
 	os.WriteFile(filepath.Join(dir, "node_modules"), []byte("not a dir"), 0644)
 	os.WriteFile(filepath.Join(dir, "package.json"), []byte("{}"), 0644)
+}
+
+func plantVenvPyproject(dir string) {
+	os.MkdirAll(filepath.Join(dir, ".venv"), 0755)
+	os.WriteFile(filepath.Join(dir, "pyproject.toml"), []byte("[project]\nname = \"x\"\n"), 0644)
 }
 
 func plantGit(dir string) {

@@ -44,10 +44,14 @@ func Gathering(path string) []Suspect {
 func Investigate(suspects []Suspect) []Suspect {
 	var guilty []Suspect
 	for _, s := range suspects {
-		evidence := filepath.Join(filepath.Dir(s.Path), charges[s.Artifact])
-		if _, err := os.Stat(evidence); err == nil {
-			s.Evidence = evidence
-			guilty = append(guilty, s)
+		parent := filepath.Dir(s.Path)
+		for _, manifest := range charges[s.Artifact] {
+			evidence := filepath.Join(parent, manifest)
+			if _, err := os.Stat(evidence); err == nil {
+				s.Evidence = evidence
+				guilty = append(guilty, s)
+				break
+			}
 		}
 	}
 	return guilty

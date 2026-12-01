@@ -14,6 +14,7 @@ mkdir -p \
   testdata/go-project-innocent/vendor \
   testdata/rust-project/target \
   testdata/next/.next \
+  testdata/uv-project/.venv \
   testdata/symlink-node-modules
 
 manifest='{"name": "fixture", "private": true}'
@@ -37,6 +38,10 @@ echo '[package]
 name = "fixture"
 version = "0.1.0"' > testdata/rust-project/Cargo.toml
 echo 'fn main() {}' > testdata/rust-project/target/main.rs
+
+# uv-managed venv: pyproject.toml is the evidence, no requirements.txt
+printf '[project]\nname = "fixture"\nversion = "0.1.0"\n' > testdata/uv-project/pyproject.toml
+echo 'print("hi")' > testdata/uv-project/.venv/main.py
 
 # --- acquitted cases: artifact dir, no manifest ---
 # (innocent/node_modules and go-project-innocent/vendor intentionally bare)
