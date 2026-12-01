@@ -66,7 +66,7 @@ func DiskFree(path string) DiskInfo {
 	return DiskInfo{total, free, used}
 }
 
-func WeighAll(guilty []Suspect) []Suspect {
+func WeighAll(guilty []Suspect, progress chan string) []Suspect {
 	type result struct {
 		index int
 		size  int64
@@ -84,6 +84,7 @@ func WeighAll(guilty []Suspect) []Suspect {
 			defer wg.Done()
 			for idx := range jobs {
 				results <- result{idx, Weight(guilty[idx].Path)}
+				progress <- guilty[idx].Path
 			}
 		}()
 	}

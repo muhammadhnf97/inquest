@@ -90,7 +90,17 @@ flags:
 				return
 			}
 
-			guilty = internal.WeighAll(guilty)
+			progress := make(chan string, len(guilty))
+			go func() {
+				count := len(guilty)
+				for p := range progress {
+					count--
+					percentage := float64(len(guilty)-count) / float64(len(guilty)) * 100
+					fmt.Fprintf(os.Stderr, "\r\x1b[Kweighing... %.1f%% %s", percentage, p)
+				}
+				close(progress)
+			}()
+			guilty = internal.WeighAll(guilty, progress)
 			sort.Slice(guilty, func(i, j int) bool {
 				return guilty[i].Weight > guilty[j].Weight
 			})
